@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Хищник — расчёт визита</title>
+  <style>
+    :root {
+      --bg: #0e0f12;
+      --card: #16181d;
+      --card-2: #1f2229;
+      --text: #f3f4f6;
+      --muted: #a1a7b3;
+      --accent: #e11d48;
+      --accent-2: #fb7185;
+      --border: rgba(255,255,255,.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #231419, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .calc {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    }
+    .title { margin: 0; font-size: 22px; font-weight: 700; }
+    .sub { margin: 4px 0 18px; color: var(--muted); font-size: 13px; }
+    .block { margin-bottom: 14px; }
+    .label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-opt {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-opt.active {
+      border-color: var(--accent);
+      background: rgba(225, 29, 72, .18);
+      color: #fff;
+    }
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .summary {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(225,29,72,.16), rgba(255,255,255,.03));
+      border: 1px solid rgba(251,113,133,.35);
+    }
+    .price { font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .note { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+    }
+    .cta.tg { background: #229ED9; grid-column: 1 / -1; }
+    .cta.wa { background: #16a34a; }
+    .cta.vk { background: #2787f5; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <h1 class="title">Хищник — расчёт визита</h1>
+    <p class="sub">Краснодар • основной прайс 10:00–22:00</p>
+
+    <div class="block">
+      <span class="label">Уровень мастера</span>
+      <div class="seg" id="gradeGroup">
+        <button type="button" class="btn-opt active" data-val="pro">PRO BARBER</button>
+        <button type="button" class="btn-opt" data-val="top">TOP BARBER</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <label class="label" for="service">Услуга</label>
+      <select id="service">
+        <option value="haircut">Стрижка</option>
+        <option value="long">Удлинённая стрижка</option>
+        <option value="beard">Борода</option>
+        <option value="combo">Комплекс</option>
+      </select>
+    </div>
+
+    <div class="block">
+      <label class="label" for="slot">Время визита</label>
+      <select id="slot">
+        <option value="day">10:00–22:00 (обычный график)</option>
+        <option value="night">08:00–10:00 / 22:00–03:00 (по предзаписи)</option>
+      </select>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" id="wax" />
+      <span>Уточнить воск на переносице / кофе у администратора</span>
+    </label>
+
+    <div class="summary">
+      <div class="price" id="price">от 1 700 ₽</div>
+      <div class="note" id="note">Финальную стоимость и свободное окно подтвердит администратор.</div>
+    </div>
+
+    <div class="actions">
+      <a class="cta tg" id="tgLink" target="_blank" rel="noopener">Записаться в Telegram</a>
+      <a class="cta wa" id="waLink" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="cta vk" href="https://vk.com/barbershopkrasnodar" target="_blank" rel="noopener">ВКонтакте</a>
+    </div>
+  </div>
+
+  <script>
+    const prices = {
+      pro: { haircut: 1700, long: 2000, beard: 1000, combo: 2500 },
+      top: { haircut: 2000, long: 2000, beard: 1000, combo: 2500 }
+    };
+    const names = {
+      pro: 'PRO BARBER',
+      top: 'TOP BARBER',
+      haircut: 'Стрижка',
+      long: 'Удлинённая стрижка',
+      beard: 'Борода',
+      combo: 'Комплекс',
+      day: '10:00–22:00',
+      night: '08:00–10:00 / 22:00–03:00'
+    };
+
+    let grade = 'pro';
+    const serviceEl = document.getElementById('service');
+    const slotEl = document.getElementById('slot');
+    const waxEl = document.getElementById('wax');
+    const priceEl = document.getElementById('price');
+    const noteEl = document.getElementById('note');
+    const tgLink = document.getElementById('tgLink');
+    const waLink = document.getElementById('waLink');
+
+    document.querySelectorAll('#gradeGroup .btn-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#gradeGroup .btn-opt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        grade = btn.dataset.val;
+        render();
+      });
+    });
+
+    [serviceEl, slotEl, waxEl].forEach(el => el.addEventListener('change', render));
+
+    function render() {
+      const base = prices[grade][serviceEl.value];
+      const isNight = slotEl.value === 'night';
+      priceEl.textContent = `от ${base.toLocaleString('ru-RU')} ₽`;
+      noteEl.textContent = isNight
+        ? 'Раннее/ночное окно — условия согласуются с администратором.'
+        : 'Основной прайс. Детали по акциям и кофе уточняйте у администратора.';
+
+      const msg = [
+        'Привет! Хочу записаться в Хищник:',
+        `• Мастер: ${names[grade]}`,
+        `• Услуга: ${names[serviceEl.value]}`,
+        `• Время: ${names[slotEl.value]}`,
+        `• Ориентир: от ${base} ₽`,
+        waxEl.checked ? '• Вопрос по воску на переносице / кофе' : ''
+      ].filter(Boolean).join('\n');
+
+      const encoded = encodeURIComponent(msg);
+      tgLink.href = `https://t.me/Barbershop023?text=${encoded}`;
+      waLink.href = `https://wa.me/79014909188?text=${encoded}`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
